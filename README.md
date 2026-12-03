@@ -46,7 +46,7 @@ dependencies {
 
 ```bash
 sh gradlew :updater:publishToMavenLocal
-# 产物 ~/.m2/repository/dev/cuculus/cuculus-update/1.1.1/
+# 产物 ~/.m2/repository/io/github/lwtor/cuculus-update/1.1.1/
 ```
 
 ```kotlin
@@ -61,7 +61,7 @@ dependencyResolutionManagement {
 
 // app/build.gradle.kts
 dependencies {
-    implementation("dev.cuculus:cuculus-update:1.1.1")
+    implementation("io.github.lwtor:cuculus-update:1.1.1")
     // Dispatchers.Main 实现来自 coroutines-android，POM 不会带出，需显式声明
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 }
@@ -154,7 +154,7 @@ updater.status.collect { status -> /* Idle | UpdateAvailable | Downloaded */ }
 sh gradlew :updater:testDebugUnitTest --console=plain   # 单元测试
 sh gradlew :updater:assembleRelease --console=plain
 sh gradlew :sample:assembleDebug --console=plain
-sh gradlew :updater:publishToMavenLocal --console=plain # dev.cuculus:cuculus-update:<updaterSdkVersion>
+sh gradlew :updater:publishToMavenLocal --console=plain # io.github.lwtor:cuculus-update:<updaterSdkVersion>
 ```
 
 ## License

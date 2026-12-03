@@ -56,14 +56,15 @@ sh gradlew :sample:assembleDebug --console=plain
 
 # ⑤ 发布到本机 mavenLocal（接入演练用）
 sh gradlew :updater:publishToMavenLocal --console=plain
-#    产物：~/.m2/repository/dev/cuculus/cuculus-update/1.1.1/
-#          cuculus-update-1.1.1.aar / -sources.jar / .pom / .module
+#    产物：~/.m2/repository/io/github/lwtor/cuculus-update/1.1.1/
+#          cuculus-update-1.1.1.aar / -sources.jar / -javadoc.jar / .pom / .module
+#    无 GPG 密钥时签名任务自动跳过；配置 signingInMemoryKey 后 5 个产物各附 .asc
 
 # ⑥ 清理
 sh gradlew clean --console=plain
 ```
 
-版本号来自 `gradle.properties` 的 `updaterSdkVersion`（当前 `1.1.1`），`updater/build.gradle.kts` 用 `providers.gradleProperty("updaterSdkVersion").getOrElse("1.0.0")` 读取；与任何消费方 App 的 `versionCode` / `versionName` 解耦。`settings.gradle.kts` 中 `rootProject.name = "cuculus-update"`，模块 `:updater`（library + maven-publish）与 `:sample`（application）。
+版本号来自 `gradle.properties` 的 `updaterSdkVersion`（当前 `1.1.1`），`updater/build.gradle.kts` 用 `providers.gradleProperty("updaterSdkVersion").getOrElse("1.0.0")` 读取；与任何消费方 App 的 `versionCode` / `versionName` 解耦。`settings.gradle.kts` 中 `rootProject.name = "cuculus-update"`，模块 `:updater`（library + `com.vanniktech.maven.publish`）与 `:sample`（application）。
 
 > `settings.gradle.kts` 使用 `RepositoriesMode.FAIL_ON_PROJECT_REPOS`，仓库只在 settings 声明（`google()`、`mavenCentral()`）；本地演练时在消费方工程的 settings 里加 `mavenLocal()`（见 §5），不要改本仓库的 settings。
 
@@ -183,7 +184,7 @@ R8 场景额外验证（debug 正常易掩盖问题）：用消费方的 `assemb
 cd "$(git rev-parse --show-toplevel)"   # 进入本仓库根目录
 export JAVA_HOME=/path/to/jdk-17   # 替换为你本机 JDK 17 的实际路径
 sh gradlew :updater:publishToMavenLocal --console=plain
-ls -R ~/.m2/repository/dev/cuculus/cuculus-update/1.1.1/
+ls -R ~/.m2/repository/io/github/lwtor/cuculus-update/1.1.1/
 ```
 
 ```kotlin
@@ -201,7 +202,7 @@ dependencyResolutionManagement {
 ```kotlin
 // ③ 消费方 app/build.gradle.kts
 dependencies {
-    implementation("dev.cuculus:cuculus-update:1.1.1")
+    implementation("io.github.lwtor:cuculus-update:1.1.1")
 }
 ```
 
@@ -307,8 +308,8 @@ steps:
   - name: 发布到 mavenLocal 并校验产物
     run: |
       sh gradlew :updater:publishToMavenLocal --console=plain
-      test -f ~/.m2/repository/dev/cuculus/cuculus-update/1.1.1/cuculus-update-1.1.1.aar
-      test -f ~/.m2/repository/dev/cuculus/cuculus-update/1.1.1/cuculus-update-1.1.1-sources.jar
+      test -f ~/.m2/repository/io/github/lwtor/cuculus-update/1.1.1/cuculus-update-1.1.1.aar
+      test -f ~/.m2/repository/io/github/lwtor/cuculus-update/1.1.1/cuculus-update-1.1.1-sources.jar
   - name: 校验 consumer keep 规则随 AAR 分发
     run: unzip -p updater/build/outputs/aar/updater-release.aar proguard.txt | grep UpdateDownloadWorker
   - name: 归档测试报告

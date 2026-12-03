@@ -1,6 +1,6 @@
 # 09 · 大模型「一步到位」接入手册（核心）
 
-> **本文是完整知识库的核心。** 目标：一个大模型**只读本文一遍**，就能独立、一步到位把 `dev.cuculus:cuculus-update:1.1.1` 接入任意 Android 项目，不需要来回追问。
+> **本文是完整知识库的核心。** 目标：一个大模型**只读本文一遍**，就能独立、一步到位把 `io.github.lwtor:cuculus-update:1.1.1` 接入任意 Android 项目，不需要来回追问。
 > 本文给的是**确定规则、决策树、完整可复制代码、逐条可验证的验收清单**。
 >
 > 前提事实（均以 `updater/src/main/kotlin/dev/cuculus/update/*.kt` 为准）：
@@ -94,11 +94,11 @@ class BuildNumberResolver : ReleaseVersionResolver {
 
 ## ② 可直接复制的完整接入代码模板
 
-> 依赖坐标：`dev.cuculus:cuculus-update:1.1.1`；`compileSdk 37` / `minSdk 26` / JDK 17；AGP 9.3.1 内置 Kotlin（无需单独 Kotlin 插件）。以下 5 个文件覆盖「检查 / 下载 / 安装 / 取消 / 启动预取 + 红点」全链路。
+> 依赖坐标：`io.github.lwtor:cuculus-update:1.1.1`；`compileSdk 37` / `minSdk 26` / JDK 17；AGP 9.3.1 内置 Kotlin（无需单独 Kotlin 插件）。以下 5 个文件覆盖「检查 / 下载 / 安装 / 取消 / 启动预取 + 红点」全链路。
 
 ### 2.1 Gradle
 
-**前置事实（必须先读）**：SDK **未发布到 Maven Central / GitHub Packages**，也没有配置远程发布目标。`implementation("dev.cuculus:cuculus-update:1.1.1")` 目前**不能从公共仓库解析**，先按下面任一方式让依赖可用：
+**前置事实（必须先读）**：SDK **未发布到 Maven Central / GitHub Packages**，也没有配置远程发布目标。`implementation("io.github.lwtor:cuculus-update:1.1.1")` 目前**不能从公共仓库解析**，先按下面任一方式让依赖可用：
 
 | 方式 | SDK 侧命令 | 消费方改动 |
 |---|---|---|
@@ -143,7 +143,7 @@ android {
 }
 
 dependencies {
-    implementation("dev.cuculus:cuculus-update:1.1.1")
+    implementation("io.github.lwtor:cuculus-update:1.1.1")
     // SDK 的 api(...) 只带出 okhttp / kotlinx-coroutines-core；androidx.core 用的是
     // implementation(...)，不会传递给消费方，必须自己声明。后续代码块实际会用到：
     implementation("androidx.appcompat:appcompat:<your-version>")       // §2.5 的 AppCompatActivity

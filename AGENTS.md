@@ -7,7 +7,7 @@
 - **cuculus-update** 是一个**独立的 Android 自更新库（AAR）**：从 GitHub Releases 读取最新发布、挑选 APK、断点续传下载（WorkManager 前台 + 通知）、经 FileProvider 交给系统安装器。
 - 它是 **Cuculus 工具系列**的 `update` 成员（命名取自杜鹃巢寄生：把新版本这颗蛋下到宿主窝里让宿主孵化）。命名与 API **刻意不绑定 Android / GitHub 平台**，为后续 KMP、Flutter 扩展留位——因此**不要**把 `dev.cuculus.update` 改成带 `android` 或 `venera` 字样的包名。
 - 源项目为 [Venera Native](https://github.com/lwtor/venera-native)（见 `NOTICE`），本仓库是其自更新实现的**可配置、可发布**抽取版；Apache-2.0。
-- Maven 坐标：`dev.cuculus:cuculus-update:1.1.1`；Kotlin 包名：`dev.cuculus.update`。
+- Maven 坐标：`io.github.lwtor:cuculus-update:1.1.1`；Kotlin 包名：`dev.cuculus.update`。
 - **消费方零清单负担**：6 个权限、`SystemForegroundService`、`FileProvider` 全部由库 manifest 合并，App 不需要声明任何权限 / 服务 / provider。
 
 ## 2. 目录地图
@@ -26,7 +26,7 @@ cuculus-update/
 ├── gradlew / gradlew.bat        # wrapper；本机 gradlew 无执行位，用 `sh gradlew`
 ├── LICENSE / NOTICE            # Apache-2.0 与来源声明
 ├── updater/                     # ★ 库模块（:updater），产出 AAR
-│   ├── build.gradle.kts         # com.android.library + maven-publish；singleVariant("release")
+│   ├── build.gradle.kts         # com.android.library + com.vanniktech.maven.publish（发布到 Central）
 │   ├── consumer-rules.pro       # ★ keep worker 两参构造（R8 必需，见 §4）
 │   └── src/main/
 │       ├── AndroidManifest.xml  # ★ 合并进所有消费者的 6 权限 / service / provider
@@ -79,7 +79,7 @@ sh gradlew :updater:testDebugUnitTest :updater:assembleRelease :sample:assembleD
 sh gradlew :updater:testDebugUnitTest --console=plain          # 49 例 JVM 单测
 sh gradlew :updater:assembleRelease --console=plain            # AAR：updater/build/outputs/aar/updater-release.aar
 sh gradlew :sample:assembleDebug --console=plain               # sample APK
-sh gradlew :updater:publishToMavenLocal --console=plain        # 发到 ~/.m2：dev.cuculus:cuculus-update:<updaterSdkVersion>
+sh gradlew :updater:publishToMavenLocal --console=plain        # 发到 ~/.m2：io.github.lwtor:cuculus-update:<updaterSdkVersion>
 sh gradlew clean --console=plain
 ```
 

@@ -67,7 +67,7 @@
 2. **没有 `consumer-rules.pro`**。`UpdateDownloadWorker` 由 WorkManager 按类名反射实例化，消费方开 R8 后类名被重写就直接失败。
    → 本 SDK 提供 `consumer-rules.pro`（keep 两参构造），经 `consumerProguardFiles(...)` 随 AAR 分发。
 3. **没有发布配置**，且公开签名里的 `OkHttpClient` / `Flow` 来自 `implementation` 依赖，AAR 消费方编译期拿不到这些类型。
-   → 本 SDK 用 `maven-publish` + `singleVariant("release") { withSourcesJar() }`，并把 okhttp / coroutines 改成 `api(...)`。
+   → 本 SDK 用 `com.vanniktech.maven.publish`（自动挂 release 组件、sources / javadoc jar 与签名），并把 okhttp / coroutines 改成 `api(...)`。
 
 ---
 
@@ -119,7 +119,7 @@ authority 用 `${applicationId}.updater` 而不是写死字符串，保证「man
 
 ### 5.5 发布产物
 
-- `maven-publish` + `singleVariant("release") { withSourcesJar() }`。
+- `com.vanniktech.maven.publish` 0.37.0：自动产出 AAR + sources / javadoc jar，POM 元数据齐全，发布到 Maven Central 时对全部产物签名；本地无密钥时签名任务跳过。
 - 版本走独立的 `updaterSdkVersion`（`gradle.properties`，初始 `1.0.0`），与 app 的 `versionName` 解耦：SDK 稳定后不必跟着 app 发版。
 - `consumer-rules.pro` 保住 worker。
 - 公开签名用到的库改成 `api`。
@@ -153,7 +153,8 @@ authority 用 `${applicationId}.updater` 而不是写死字符串，保证「man
 - **不做「静默安装」**：需要设备管理员或 root，与安全模型冲突。
 - **不做多平台（iOS / 桌面）**：版本比对与下载可复用，安装不可能。
 - **不内置任何 UI**：只暴露状态与动作，角标、对话框、进度条由接入方自己画。本项目 `feature:profile` 就是参考实现。
-- **不发布到 Maven Central**：签名、S01、发布审核的运维成本与收益不匹配。先支持 `mavenLocal` 与公司内网仓库，需要时再加。
+- **不发布到 Maven Central**（初始决策）：签名、S01、发布审核的运维成本与收益不匹配。先支持 `mavenLocal` 与公司内网仓库，需要时再加。
+  - **后续变更**：改由 `com.vanniktech.maven.publish` 发布到 Maven Central，groupId 用 GitHub 账号自动验证的 `io.github.lwtor`（无自有域名）。发布配置见 `updater/build.gradle.kts`；凭证通过 `ORG_GRADLE_PROJECT_*` 环境变量注入，不入库。未发布前 README / docs 中的坐标仅可用于本地 AAR 或 `mavenLocal` 演练。
 
 ---
 
@@ -163,7 +164,7 @@ authority 用 `${applicationId}.updater` 而不是写死字符串，保证「man
 
 | 设计文档（计划） | 本仓库实际 |
 |---|---|
-| group `dev.veneranative`，artifact `updater` | `dev.cuculus:cuculus-update:1.1.1` |
+| group `dev.veneranative`，artifact `updater` | `io.github.lwtor:cuculus-update:1.1.1` |
 | 包名 `dev.veneranative.updater` | `dev.cuculus.update` |
 | `SelfUpdateService` / `SelfUpdateGateway` | `Updater` / `UpdateGateway` |
 | `SelfUpdateCheck` / `SelfUpdateStatus` | `UpdateCheck` / `UpdateStatus` |

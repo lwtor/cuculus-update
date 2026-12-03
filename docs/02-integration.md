@@ -28,7 +28,7 @@ Application.onCreate 里 Updater.create(...) 存成单例   ← 唯一入口
 
 ## 1. Gradle 依赖
 
-> **SDK 未发布到 Maven Central / GitHub Packages**，仓库也未配置远程发布目标，因此 `implementation("dev.cuculus:cuculus-update:1.1.1")` 目前**无法从公共仓库解析**。需先构建 AAR，二选一：
+> **SDK 未发布到 Maven Central / GitHub Packages**，仓库也未配置远程发布目标，因此 `implementation("io.github.lwtor:cuculus-update:1.1.1")` 目前**无法从公共仓库解析**。需先构建 AAR，二选一：
 
 **方式 A — 本地 AAR（最直接）**
 
@@ -58,7 +58,7 @@ dependencies {
 ```bash
 # 在 SDK 仓库根目录
 sh gradlew :updater:publishToMavenLocal
-# 产物 ~/.m2/repository/dev/cuculus/cuculus-update/1.1.1/
+# 产物 ~/.m2/repository/io/github/lwtor/cuculus-update/1.1.1/
 ```
 
 ```kotlin
@@ -75,7 +75,7 @@ dependencyResolutionManagement {
 ```kotlin
 // app/build.gradle.kts
 dependencies {
-    implementation("dev.cuculus:cuculus-update:1.1.1")
+    implementation("io.github.lwtor:cuculus-update:1.1.1")
     // Dispatchers.Main 实现来自 coroutines-android，POM 不会带出，需显式声明
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 }
@@ -113,7 +113,7 @@ android {
 }
 
 dependencies {
-    implementation("dev.cuculus:cuculus-update:1.1.1")
+    implementation("io.github.lwtor:cuculus-update:1.1.1")
 
     // 必须：SDK 用 api(kotlinx-coroutines-core:1.11.0) 暴露 Flow/StateFlow，
     // 但 Android 上的 Dispatchers.Main 实现来自 coroutines-android，需显式同版本引入。

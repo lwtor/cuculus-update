@@ -1,6 +1,8 @@
+import org.gradle.plugins.signing.SigningExtension
+
 plugins {
     id("com.android.library")
-    id("maven-publish")
+    id("com.vanniktech.maven.publish")
 }
 
 android {
@@ -16,16 +18,7 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-
-    publishing {
-        singleVariant("release") {
-            withSourcesJar()
-        }
-    }
 }
-
-group = "dev.cuculus"
-version = providers.gradleProperty("updaterSdkVersion").getOrElse("1.0.0")
 
 dependencies {
     // okhttp and coroutines leak into the public API (OkHttpClient in `Updater.create`,
@@ -46,26 +39,54 @@ dependencies {
     testImplementation(libs.json)
 }
 
-// AGP registers the "release" software component during its own afterEvaluate pass, so the
-// publication is registered from a later hook: looking the component up eagerly at configuration
-// time fails with "SoftwareComponent with name 'release' not found".
-afterEvaluate {
-    publishing {
-        publications {
-            register<MavenPublication>("release") {
-                from(components["release"])
-                artifactId = "cuculus-update"
-                pom {
-                    name.set("cuculus-update")
-                    description.set("App self-update through GitHub Releases - the update member of the Cuculus toolkit series")
-                    licenses {
-                        license {
-                            name.set("Apache-2.0")
-                            url.set("https://www.apache.org/licenses/LICENSE-2.0")
-                        }
-                    }
-                }
+// Publishing is handled by com.vanniktech.maven.publish, which detects AGP automatically and
+// wires the "release" component plus sources/javadoc jars. Central Portal credentials and the
+// in-memory GPG key are supplied via ORG_GRADLE_PROJECT_* environment variables; never commit them.
+mavenPublishing {
+    coordinates(
+        "io.github.lwtor",
+        "cuculus-update",
+        providers.gradleProperty("updaterSdkVersion").getOrElse("1.0.0"),
+    )
+
+    publishToMavenCentral()
+
+    signAllPublications()
+
+    pom {
+        name.set("cuculus-update")
+        description.set("App self-update through GitHub Releases - the update member of the Cuculus toolkit series")
+        inceptionYear.set("2026")
+        url.set("https://github.com/lwtor/cuculus-update")
+
+        licenses {
+            license {
+                name.set("The Apache License, Version 2.0")
+                url.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
+                distribution.set("repo")
             }
         }
+
+        developers {
+            developer {
+                id.set("lwtor")
+                name.set("lwtor")
+                url.set("https://github.com/lwtor")
+            }
+        }
+
+        scm {
+            url.set("https://github.com/lwtor/cuculus-update")
+            connection.set("scm:git:git://github.com/lwtor/cuculus-update.git")
+            developerConnection.set("scm:git:ssh://git@github.com/lwtor/cuculus-update.git")
+        }
     }
+}
+
+// Keep the documented local publishing drill usable without a GPG key: signing becomes mandatory
+// only once ORG_GRADLE_PROJECT_signingInMemoryKey (or a Gradle signing.keyId) is supplied.
+// Maven Central rejects unsigned deployments at validation, so a real release cannot silently slip through.
+configure<SigningExtension> {
+    isRequired = providers.gradleProperty("signingInMemoryKey").isPresent ||
+        providers.gradleProperty("signing.keyId").isPresent
 }
