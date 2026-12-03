@@ -19,7 +19,7 @@ cuculus-update/
 ├── README.md                    # 面向人的快速开始（勿改；除非明确授权）
 ├── build.gradle.kts             # 根构建：只声明 AGP 9.3.1 插件（apply false）
 ├── settings.gradle.kts          # rootProject.name="cuculus-update"；include(":updater", ":sample")
-├── gradle.properties           # updaterSdkVersion=1.0.0（SDK 自身版本）
+├── gradle.properties           # updaterSdkVersion=1.1.1（SDK 自身版本）
 ├── gradle/
 │   ├── libs.versions.toml       # 版本目录（AGP 之外的依赖版本都在这里）
 │   └── wrapper/gradle-wrapper.properties   # Gradle 9.5.0
@@ -83,7 +83,7 @@ sh gradlew :updater:publishToMavenLocal --console=plain        # 发到 ~/.m2：
 sh gradlew clean --console=plain
 ```
 
-版本号来自 `gradle.properties` 的 `updaterSdkVersion`（当前 `1.0.0`），与任何消费方 App 的 `versionCode` / `versionName` 解耦。完整说明见 [`docs/11-testing-and-build.md`](docs/11-testing-and-build.md)。
+版本号来自 `gradle.properties` 的 `updaterSdkVersion`（当前 `1.1.1`），与任何消费方 App 的 `versionCode` / `versionName` 解耦。完整说明见 [`docs/11-testing-and-build.md`](docs/11-testing-and-build.md)。
 
 ## 4. 必须遵守的不变量（改代码前先确认没破坏它们）
 

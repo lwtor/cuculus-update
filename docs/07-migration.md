@@ -31,7 +31,7 @@
 | 模块 | `:data:update`（`venera.android.library` 约定插件） | `:updater`（`com.android.library` + `maven-publish`） |
 | 包名 | `dev.veneranative.data.update` | `dev.cuculus.update` |
 | 依赖引入 | 工程内 `project(":data:update")` | `implementation("dev.cuculus:cuculus-update:1.1.1")` |
-| 发布 | 无 | `mavenLocal` / 内网仓库；`updaterSdkVersion=1.0.0` |
+| 发布 | 无 | `mavenLocal` / 内网仓库；`updaterSdkVersion=1.1.1` |
 | 对外可见性 | 大量实现类是 `public` / `class` | 实现类收敛为 `internal`，仅门面 + 数据类 + 结果类型 + worker 为 public |
 
 ---
@@ -131,7 +131,7 @@
 
 ## 3. 分步迁移流程（阶段 B 允许开始后按顺序执行）
 
-1. **接入依赖**：`app/build.gradle.kts` 加 `implementation("dev.cuculus:cuculus-update:1.1.1")`（本地演练先 `mavenLocal()`，见 [11 篇](11-testing-and-build.md)）。保留旧 `project(":data:update")` 依赖暂不删，让新旧并存。
+1. **接入依赖**：SDK 未发布到公共仓库，先按 [02 篇](02-integration.md) §1 构建 AAR 或 `publishToMavenLocal` 让坐标可用，再在 `app/build.gradle.kts` 加 `implementation("dev.cuculus:cuculus-update:1.1.1")`（`mavenLocal()` 须置于 `google()/mavenCentral()` 之前，见 [11 篇](11-testing-and-build.md)）。保留旧 `project(":data:update")` 依赖暂不删，让新旧并存。
 2. **确认清单合并**：编译后检查 app 的 merged manifest，确认 6 权限 / service / `${applicationId}.updater` provider 出现且**只有一份** authority；此时**先不要**删 app 里的旧声明，避免一步跨太大——先用 `tools:node` 冲突检测确认，再在步骤 6 统一清理。
 3. **装配切换（AppGraph）**：见 §4，改为 `Updater.create(...)`，删除 `UpdateEnvironment.configure(...)`，把 `selfUpdateService` 字段换成 `updater`。
 4. **UI 调用点切换（feature/profile）**：见 §5，把 `SelfUpdateGateway` → `UpdateGateway`、类型与方法名全部替换。
@@ -325,7 +325,7 @@ private fun problemOf(failure: Exception): AboutUpdateProblem =
 | # | 验证项 | 期望结果 | 通过 |
 |---|---|---|---|
 | 1 | 编译 / 单测 / AAR / sample APK | `sh gradlew :updater:testDebugUnitTest :updater:assembleRelease :sample:assembleDebug --console=plain` 全绿，29 例通过 | ☐ |
-| 2 | `publishToMavenLocal` | `~/.m2/repository/dev/cuculus/cuculus-update/1.0.0/` 出现 AAR + sources jar + pom | ☐ |
+| 2 | `publishToMavenLocal` | `~/.m2/repository/dev/cuculus/cuculus-update/1.1.1/` 出现 AAR + sources jar + pom | ☐ |
 | 3 | 合并清单 | app merged manifest 含 6 权限 + `SystemForegroundService`(dataSync) + `${applicationId}.updater` provider，且 authority 唯一、无重复声明 | ☐ |
 | 4 | 红点 | 启动时 `checkAndPrefetch()` 发现新版本，profile 角标点亮；预取失败时红点仍亮（`UpdateAvailable`） | ☐ |
 | 5 | 静默预下载 | 有可用更新且无缓存时，后台下载完成后 `status` 变为 `Downloaded(versionCode, apkFile)`；杀进程重进能从 `cachedApk()` 命中 | ☐ |

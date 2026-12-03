@@ -28,19 +28,62 @@ Application.onCreate 里 Updater.create(...) 存成单例   ← 唯一入口
 
 ## 1. Gradle 依赖
 
-### `settings.gradle.kts`（你的工程）
+> **SDK 未发布到 Maven Central / GitHub Packages**，仓库也未配置远程发布目标，因此 `implementation("dev.cuculus:cuculus-update:1.1.1")` 目前**无法从公共仓库解析**。需先构建 AAR，二选一：
+
+**方式 A — 本地 AAR（最直接）**
+
+```bash
+# 在 SDK 仓库根目录
+sh gradlew :updater:assembleRelease
+# 产物 updater/build/outputs/aar/updater-release.aar → 复制到消费方 app/libs/
+```
+
+`app/build.gradle.kts`：
 
 ```kotlin
+dependencies {
+    implementation(files("libs/updater-release.aar"))
+
+    // AAR 不带传递依赖，必须自行声明（版本见 11 篇 §1）
+    implementation("com.squareup.okhttp3:okhttp:5.5.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
+    implementation("androidx.core:core-ktx:1.19.1")
+    implementation("androidx.work:work-runtime-ktx:2.12.0")
+}
+```
+
+**方式 B — mavenLocal（可用坐标）**
+
+```bash
+# 在 SDK 仓库根目录
+sh gradlew :updater:publishToMavenLocal
+# 产物 ~/.m2/repository/dev/cuculus/cuculus-update/1.1.1/
+```
+
+```kotlin
+// settings.gradle.kts（你的工程）
 dependencyResolutionManagement {
     repositories {
+        mavenLocal()   // 必须在 google()/mavenCentral() 之前
         google()
         mavenCentral()
-        // mavenLocal() // 仅当你用 :updater:publishToMavenLocal 本地调试时启用
     }
 }
 ```
 
-### `app/build.gradle.kts`
+```kotlin
+// app/build.gradle.kts
+dependencies {
+    implementation("dev.cuculus:cuculus-update:1.1.1")
+    // Dispatchers.Main 实现来自 coroutines-android，POM 不会带出，需显式声明
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
+}
+```
+
+若有内网 Maven 仓库，可在 `updater/build.gradle.kts` 增加 `publishing.repositories` 后改用 `publish`，消费方声明该仓库即可继续使用坐标依赖。**本节后续示例统一以坐标依赖书写**，实际接入时按上述任一方式替换。
+
+### `app/build.gradle.kts`（工程配置）
 
 ```kotlin
 plugins {
@@ -80,7 +123,7 @@ dependencies {
 
 > 下面的 **Compose / ViewModel 示例**（第 6 步）还会用到标准 AndroidX 组件：`androidx.lifecycle:lifecycle-viewmodel-ktx`、`androidx.lifecycle:lifecycle-viewmodel-compose`、`androidx.activity:activity-compose`、Compose BOM。它们是 Android 工程常规依赖，按你工程现有版本管理（版本目录 / BOM）添加即可，**不属于 cuculus-update 的 API**。若走第 2~5 步的传统 View + 自建 `CoroutineScope` 方案，则只需要上面两行依赖。
 
-**验收方式**：`./gradlew :app:assembleDebug` 编译通过；`external libraries` 里能看到 `cuculus-update-1.0.0`。
+**验收方式**：`./gradlew :app:assembleDebug` 编译通过；`external libraries` 里能看到 `cuculus-update-1.1.1`。
 
 ### 「清单无需任何声明」——反例对照
 

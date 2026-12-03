@@ -98,14 +98,25 @@ class BuildNumberResolver : ReleaseVersionResolver {
 
 ### 2.1 Gradle
 
+**前置事实（必须先读）**：SDK **未发布到 Maven Central / GitHub Packages**，也没有配置远程发布目标。`implementation("dev.cuculus:cuculus-update:1.1.1")` 目前**不能从公共仓库解析**，先按下面任一方式让依赖可用：
+
+| 方式 | SDK 侧命令 | 消费方改动 |
+|---|---|---|
+| A. 本地 AAR | `sh gradlew :updater:assembleRelease`，把 `updater-release.aar` 复制到 `app/libs/` | `implementation(files("libs/updater-release.aar"))`，并手动声明 5 个传递依赖（见 02 篇 §1） |
+| B. mavenLocal | `sh gradlew :updater:publishToMavenLocal` | `settings.gradle.kts` 加 `mavenLocal()` 且置于 `google()/mavenCentral()` 之前，再用坐标依赖 |
+
+> 选 A 时必须自行声明：`okhttp:5.5.0`、`kotlinx-coroutines-core:1.11.0`、`kotlinx-coroutines-android:1.11.0`、`androidx.core:core-ktx:1.19.1`、`androidx.work:work-runtime-ktx:2.12.0`。选 B 时只需额外声明 `kotlinx-coroutines-android:1.11.0`（`Dispatchers.Main` 实现不在 POM 里）。
+>
+> 若后续接入方配置了内网 Maven 仓库并在 `updater/build.gradle.kts` 加了 `publishing.repositories`，可改用 `publish` + 对应仓库声明，本知识库后续代码无需变化。
+
 ```kotlin
-// settings.gradle.kts —— 仓库声明（演练本地发布时才需要 mavenLocal()）
+// settings.gradle.kts —— 方式 B 需要 mavenLocal()；方式 A 不需要
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
+        mavenLocal()   // 仅方式 B 添加，且必须在 google()/mavenCentral() 之前
         google()
         mavenCentral()
-        mavenLocal()   // 仅本地 publishToMavenLocal 演练时加；正式用远端删掉
     }
 }
 ```
@@ -603,7 +614,7 @@ UpdaterConfig(
 4. §2.5 `POST_NOTIFICATIONS`：API 33+ 用 `registerForActivityResult` 运行时申请（不在 manifest 重复声明）。
 5. 按决策 A/B 选 `versionResolver`；按决策 C 配 `scope`；按决策 F 传共享 `OkHttpClient`（有代理/VPN 必传）。
 6. 需要改通知文案 → §2.6 `UpdaterStrings`。
-7. 本地演练：`sh gradlew :updater:publishToMavenLocal` → 消费方 `mavenLocal()` + `implementation("dev.cuculus:cuculus-update:1.1.1")` → 检查 merged manifest（[11 篇](11-testing-and-build.md)）。
+7. 本地演练：按 §2.1 选 A 或 B 让依赖可用（默认推荐 B：`sh gradlew :updater:publishToMavenLocal` → 消费方 `mavenLocal()` + 坐标）→ 检查 merged manifest（[11 篇](11-testing-and-build.md)）。SDK 未发布到公共仓库，不要以为 `mavenCentral()` 能直接拉到。
 8. 真机验证：走完 §4 验收清单 15 项（含断点续传、取消、R8 release、API 26/33/34+ 矩阵）。
 9. 若是 venera-native 迁移：读 [07 篇](07-migration.md)，**记住旧 `data/update` 验证通过后才删**。
 

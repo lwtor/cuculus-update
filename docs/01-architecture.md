@@ -228,7 +228,7 @@ Idle ──check→Available──▶ UpdateAvailable(versionCode)
 | `androidx.work:work-runtime-ktx` | 2.12.0 | `implementation` | 前台下载 worker；不泄漏到 public API |
 | junit4 4.13.2 / coroutines-test 1.11.0 / okhttp-mockwebserver3 5.5.0 / org.json 20260814 | — | `testImplementation` | JVM 单测；`android.jar` 只带 `org.json` 桩，故补真实实现 |
 
-- 版本号来自版本目录；SDK 自身版本来自 `gradle.properties` 的 `updaterSdkVersion=1.0.0`（`updater/build.gradle.kts:28` `getOrElse("1.0.0")`）。
+- 版本号来自版本目录；SDK 自身版本来自 `gradle.properties` 的 `updaterSdkVersion=1.1.1`（`updater/build.gradle.kts` 用 `getOrElse("1.0.0")` 作兜底默认值）。
 - `group = "dev.cuculus"`、`artifactId = "cuculus-update"` → 坐标 `dev.cuculus:cuculus-update:1.1.1`。
 - 工程要求：Gradle wrapper 9.5.0、JDK 17、AGP 9.3.1（内置 Kotlin，无需单独 Kotlin 插件）、compileSdk 37、minSdk 26。
 

@@ -56,14 +56,14 @@ sh gradlew :sample:assembleDebug --console=plain
 
 # ⑤ 发布到本机 mavenLocal（接入演练用）
 sh gradlew :updater:publishToMavenLocal --console=plain
-#    产物：~/.m2/repository/dev/cuculus/cuculus-update/1.0.0/
-#          cuculus-update-1.0.0.aar / -sources.jar / .pom / .module
+#    产物：~/.m2/repository/dev/cuculus/cuculus-update/1.1.1/
+#          cuculus-update-1.1.1.aar / -sources.jar / .pom / .module
 
 # ⑥ 清理
 sh gradlew clean --console=plain
 ```
 
-版本号来自 `gradle.properties` 的 `updaterSdkVersion`（当前 `1.0.0`），`updater/build.gradle.kts` 用 `providers.gradleProperty("updaterSdkVersion").getOrElse("1.0.0")` 读取；与任何消费方 App 的 `versionCode` / `versionName` 解耦。`settings.gradle.kts` 中 `rootProject.name = "cuculus-update"`，模块 `:updater`（library + maven-publish）与 `:sample`（application）。
+版本号来自 `gradle.properties` 的 `updaterSdkVersion`（当前 `1.1.1`），`updater/build.gradle.kts` 用 `providers.gradleProperty("updaterSdkVersion").getOrElse("1.0.0")` 读取；与任何消费方 App 的 `versionCode` / `versionName` 解耦。`settings.gradle.kts` 中 `rootProject.name = "cuculus-update"`，模块 `:updater`（library + maven-publish）与 `:sample`（application）。
 
 > `settings.gradle.kts` 使用 `RepositoriesMode.FAIL_ON_PROJECT_REPOS`，仓库只在 settings 声明（`google()`、`mavenCentral()`）；本地演练时在消费方工程的 settings 里加 `mavenLocal()`（见 §5），不要改本仓库的 settings。
 
@@ -183,7 +183,7 @@ R8 场景额外验证（debug 正常易掩盖问题）：用消费方的 `assemb
 cd "$(git rev-parse --show-toplevel)"   # 进入本仓库根目录
 export JAVA_HOME=/path/to/jdk-17   # 替换为你本机 JDK 17 的实际路径
 sh gradlew :updater:publishToMavenLocal --console=plain
-ls -R ~/.m2/repository/dev/cuculus/cuculus-update/1.0.0/
+ls -R ~/.m2/repository/dev/cuculus/cuculus-update/1.1.1/
 ```
 
 ```kotlin
@@ -216,7 +216,7 @@ find . -path '*/build/intermediates/*' -name AndroidManifest.xml | grep -i merge
 ```
 
 演练要点：
-- `mavenLocal()` 只在演练期保留，正式接入改用远端仓库后移除，避免误用本机旧包。
+- `mavenLocal()` 只在用 `publishToMavenLocal` 演练时保留；SDK 目前没有可用的公共远端仓库，删掉它之后 `mavenCentral()` 解析不到该坐标。
 - 演练 App 的 manifest **不写任何权限 / provider**（照 [09 §2.2](09-llm-playbook.md)），若合并失败说明 AAR 分发 / 仓库解析有问题，而不是去 App 里补声明。
 - 每次改了 SDK 源码后重新 `publishToMavenLocal`；Gradle 可能缓存同版本 AAR，必要时 `sh gradlew --refresh-dependencies :app:assembleDebug`。
 
@@ -307,8 +307,8 @@ steps:
   - name: 发布到 mavenLocal 并校验产物
     run: |
       sh gradlew :updater:publishToMavenLocal --console=plain
-      test -f ~/.m2/repository/dev/cuculus/cuculus-update/1.0.0/cuculus-update-1.0.0.aar
-      test -f ~/.m2/repository/dev/cuculus/cuculus-update/1.0.0/cuculus-update-1.0.0-sources.jar
+      test -f ~/.m2/repository/dev/cuculus/cuculus-update/1.1.1/cuculus-update-1.1.1.aar
+      test -f ~/.m2/repository/dev/cuculus/cuculus-update/1.1.1/cuculus-update-1.1.1-sources.jar
   - name: 校验 consumer keep 规则随 AAR 分发
     run: unzip -p updater/build/outputs/aar/updater-release.aar proguard.txt | grep UpdateDownloadWorker
   - name: 归档测试报告

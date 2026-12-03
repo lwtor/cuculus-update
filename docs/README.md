@@ -15,7 +15,7 @@
 
 | # | 必须做什么 | 绝对不要做什么 | 违反后果 |
 |---|---|---|---|
-| 1 | 只加一行 `implementation("dev.cuculus:cuculus-update:1.1.1")` | 不要在 App 的 `AndroidManifest.xml` 里声明权限 / Service / FileProvider | 清单合并冲突；或误以为要自己声明而重复配置 |
+| 1 | 先按 [02 篇](02-integration.md) §1 构建 AAR 或 `publishToMavenLocal` 让依赖可用，再加 `implementation("dev.cuculus:cuculus-update:1.1.1")`（SDK **未发布**到公共仓库） | 不要以为 `mavenCentral()` 能直接解析到坐标；不要在 App 的 `AndroidManifest.xml` 里声明权限 / Service / FileProvider | 依赖解析失败；清单合并冲突；或误以为要自己声明而重复配置 |
 | 2 | `fileProviderAuthority` 必须等于 `${applicationId}.updater` | 不要随意改这个字符串 | `install()` 返回 `InstallResult.Failure("unable to expose the APK: ...")` |
 | 3 | 在 app 模块开启 `buildFeatures { buildConfig = true }` 后读 `BuildConfig.VERSION_CODE.toLong()` | 不要把 `versionName`（字符串）当作 versionCode 传进去 | AGP 8+ 默认不生成 BuildConfig；类型不符直接编译失败 |
 | 4 | 让「发布端 versionCode」与「App 的 `versionCode`」使用**同一套编码**，且发布端严格更大 | 不要只改 tag 文本却不改 versionCode | `check()` 永远返回 `UpToDate`，更新不触发 |
