@@ -19,21 +19,56 @@ The update member of the **Cuculus** toolkit series (named after the cuckoo's br
 
 ## Install
 
+> **This library is not published to Maven Central or GitHub Packages**, and no remote publishing repository is configured. Build the AAR yourself, then choose one of the options below.
+
+**Option 1: local AAR (most direct)**
+
+```bash
+sh gradlew :updater:assembleRelease
+# output: updater/build/outputs/aar/updater-release.aar → copy into app/libs/
+```
+
+```kotlin
+// app/build.gradle.kts
+dependencies {
+    implementation(files("libs/updater-release.aar"))
+
+    // An AAR carries no transitive dependencies; declare them yourself
+    // (versions: docs/11-testing-and-build.md)
+    implementation("com.squareup.okhttp3:okhttp:5.5.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
+    implementation("androidx.core:core-ktx:1.19.1")
+    implementation("androidx.work:work-runtime-ktx:2.12.0")
+}
+```
+
+**Option 2: mavenLocal (coordinate dependency)**
+
+```bash
+sh gradlew :updater:publishToMavenLocal
+# output: ~/.m2/repository/dev/cuculus/cuculus-update/1.1.1/
+```
+
 ```kotlin
 // settings.gradle.kts
 dependencyResolutionManagement {
     repositories {
+        mavenLocal()   // must precede google()/mavenCentral()
         google()
         mavenCentral()
-        mavenLocal() // only while testing a local publish
     }
 }
 
 // app/build.gradle.kts
 dependencies {
     implementation("dev.cuculus:cuculus-update:1.1.1")
+    // Dispatchers.Main lives in coroutines-android and is not pulled in by the POM
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 }
 ```
+
+If you have an internal Maven repository, add `publishing.repositories` to `updater/build.gradle.kts` and use `publish` instead; consumers keep the coordinate dependency.
 
 Create the `Updater` **once per process** in `Application.onCreate()` (never in an Activity property initializer — the Activity has no attached Context yet):
 

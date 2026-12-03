@@ -19,21 +19,55 @@ Cuculus 工具系列的 `update` 成员（取自杜鹃巢寄生）。Android 优
 
 ## 接入
 
+> **该库未发布到 Maven Central 或 GitHub Packages**，也没有配置远程发布仓库。需先自行构建 AAR，再选下面一种方式依赖。
+
+**方式一：本地 AAR（最直接）**
+
+```bash
+sh gradlew :updater:assembleRelease
+# 产物 updater/build/outputs/aar/updater-release.aar → 复制到 app/libs/
+```
+
+```kotlin
+// app/build.gradle.kts
+dependencies {
+    implementation(files("libs/updater-release.aar"))
+
+    // AAR 不带传递依赖，需自行声明（版本见 docs/11-testing-and-build.md）
+    implementation("com.squareup.okhttp3:okhttp:5.5.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
+    implementation("androidx.core:core-ktx:1.19.1")
+    implementation("androidx.work:work-runtime-ktx:2.12.0")
+}
+```
+
+**方式二：mavenLocal（可用坐标依赖）**
+
+```bash
+sh gradlew :updater:publishToMavenLocal
+# 产物 ~/.m2/repository/dev/cuculus/cuculus-update/1.1.1/
+```
+
 ```kotlin
 // settings.gradle.kts
 dependencyResolutionManagement {
     repositories {
+        mavenLocal()   // 须在 google()/mavenCentral() 之前
         google()
         mavenCentral()
-        mavenLocal() // 仅本地发布测试时需要
     }
 }
 
 // app/build.gradle.kts
 dependencies {
     implementation("dev.cuculus:cuculus-update:1.1.1")
+    // Dispatchers.Main 实现来自 coroutines-android，POM 不会带出，需显式声明
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 }
 ```
+
+若有内网 Maven 仓库，可在 `updater/build.gradle.kts` 增加 `publishing.repositories` 后改用 `publish` 发布，消费方仍用坐标依赖。
 
 在 `Application.onCreate()` 中创建**进程唯一**的 `Updater`（不要在 Activity 属性初始化器里创建，此时 Context 尚未 attach）：
 
