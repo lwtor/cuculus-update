@@ -19,9 +19,20 @@ The update member of the **Cuculus** toolkit series (named after the cuckoo's br
 
 ## Install
 
-> **This library is not published to Maven Central or GitHub Packages**, and no remote publishing repository is configured. Build the AAR yourself, then choose one of the options below.
+**Option 1: Maven Central (recommended, one dependency)**
 
-**Option 1: local AAR (most direct)**
+```kotlin
+// app/build.gradle.kts
+dependencies {
+    implementation("io.github.lwtor:cuculus-update:1.1.1")
+    // Dispatchers.Main lives in coroutines-android and is not pulled in by the POM
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
+}
+```
+
+> okhttp 5.5.0 and coroutines-core 1.11.0 come from the POM; `core-ktx` and `work-runtime-ktx` are runtime dependencies.
+
+**Option 2: local AAR (offline development)**
 
 ```bash
 sh gradlew :updater:assembleRelease
@@ -43,7 +54,7 @@ dependencies {
 }
 ```
 
-**Option 2: mavenLocal (coordinate dependency)**
+**Option 3: mavenLocal (coordinate dependency for local debugging)**
 
 ```bash
 sh gradlew :updater:publishToMavenLocal
@@ -67,8 +78,6 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 }
 ```
-
-If you have an internal Maven repository, add `publishing.repositories` to `updater/build.gradle.kts` and use `publish` instead; consumers keep the coordinate dependency.
 
 Create the `Updater` **once per process** in `Application.onCreate()` (never in an Activity property initializer — the Activity has no attached Context yet):
 
