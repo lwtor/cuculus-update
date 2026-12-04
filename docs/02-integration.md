@@ -28,9 +28,17 @@ Application.onCreate 里 Updater.create(...) 存成单例   ← 唯一入口
 
 ## 1. Gradle 依赖
 
-> **SDK 未发布到 Maven Central / GitHub Packages**，仓库也未配置远程发布目标，因此 `implementation("io.github.lwtor:cuculus-update:1.1.1")` 目前**无法从公共仓库解析**。需先构建 AAR，二选一：
+SDK **已发布到 Maven Central**，默认 `mavenCentral()` 即可解析，直接加一行依赖：
 
-**方式 A — 本地 AAR（最直接）**
+```kotlin
+dependencies {
+    implementation("io.github.lwtor:cuculus-update:1.1.1")
+}
+```
+
+离线调试或改 SDK 源码验证时，也可选下面两种方式（正常接入无需）：
+
+**方式 A — 本地 AAR（离线调试）**
 
 ```bash
 # 在 SDK 仓库根目录
@@ -81,7 +89,7 @@ dependencies {
 }
 ```
 
-若有内网 Maven 仓库，可在 `updater/build.gradle.kts` 增加 `publishing.repositories` 后改用 `publish`，消费方声明该仓库即可继续使用坐标依赖。**本节后续示例统一以坐标依赖书写**，实际接入时按上述任一方式替换。
+**本节后续示例统一以坐标依赖书写**；离线调试时按上面方式 A/B 替换即可。
 
 ### `app/build.gradle.kts`（工程配置）
 

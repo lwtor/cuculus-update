@@ -217,7 +217,7 @@ find . -path '*/build/intermediates/*' -name AndroidManifest.xml | grep -i merge
 ```
 
 演练要点：
-- `mavenLocal()` 只在用 `publishToMavenLocal` 演练时保留；SDK 目前没有可用的公共远端仓库，删掉它之后 `mavenCentral()` 解析不到该坐标。
+- `mavenLocal()` 只在用 `publishToMavenLocal` 验证本地 SDK 改动时保留；正常接入删掉它，`mavenCentral()` 可直接解析 `io.github.lwtor:cuculus-update:1.1.1`。
 - 演练 App 的 manifest **不写任何权限 / provider**（照 [09 §2.2](09-llm-playbook.md)），若合并失败说明 AAR 分发 / 仓库解析有问题，而不是去 App 里补声明。
 - 每次改了 SDK 源码后重新 `publishToMavenLocal`；Gradle 可能缓存同版本 AAR，必要时 `sh gradlew --refresh-dependencies :app:assembleDebug`。
 

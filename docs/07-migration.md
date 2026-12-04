@@ -131,7 +131,7 @@
 
 ## 3. 分步迁移流程（阶段 B 允许开始后按顺序执行）
 
-1. **接入依赖**：SDK 未发布到公共仓库，先按 [02 篇](02-integration.md) §1 构建 AAR 或 `publishToMavenLocal` 让坐标可用，再在 `app/build.gradle.kts` 加 `implementation("io.github.lwtor:cuculus-update:1.1.1")`（`mavenLocal()` 须置于 `google()/mavenCentral()` 之前，见 [11 篇](11-testing-and-build.md)）。保留旧 `project(":data:update")` 依赖暂不删，让新旧并存。
+1. **接入依赖**：`app/build.gradle.kts` 加 `implementation("io.github.lwtor:cuculus-update:1.1.1")`（SDK 已发布到 Maven Central，默认 `mavenCentral()` 即可解析；如需验证本地 SDK 改动才用 `publishToMavenLocal` + `mavenLocal()`，见 [02 篇](02-integration.md) §1）。保留旧 `project(":data:update")` 依赖暂不删，让新旧并存。
 2. **确认清单合并**：编译后检查 app 的 merged manifest，确认 6 权限 / service / `${applicationId}.updater` provider 出现且**只有一份** authority；此时**先不要**删 app 里的旧声明，避免一步跨太大——先用 `tools:node` 冲突检测确认，再在步骤 6 统一清理。
 3. **装配切换（AppGraph）**：见 §4，改为 `Updater.create(...)`，删除 `UpdateEnvironment.configure(...)`，把 `selfUpdateService` 字段换成 `updater`。
 4. **UI 调用点切换（feature/profile）**：见 §5，把 `SelfUpdateGateway` → `UpdateGateway`、类型与方法名全部替换。

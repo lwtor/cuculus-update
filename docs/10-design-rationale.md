@@ -154,7 +154,7 @@ authority 用 `${applicationId}.updater` 而不是写死字符串，保证「man
 - **不做多平台（iOS / 桌面）**：版本比对与下载可复用，安装不可能。
 - **不内置任何 UI**：只暴露状态与动作，角标、对话框、进度条由接入方自己画。本项目 `feature:profile` 就是参考实现。
 - **不发布到 Maven Central**（初始决策）：签名、S01、发布审核的运维成本与收益不匹配。先支持 `mavenLocal` 与公司内网仓库，需要时再加。
-  - **后续变更**：改由 `com.vanniktech.maven.publish` 发布到 Maven Central，groupId 用 GitHub 账号自动验证的 `io.github.lwtor`（无自有域名）。发布配置见 `updater/build.gradle.kts`；凭证通过 `ORG_GRADLE_PROJECT_*` 环境变量注入，不入库。未发布前 README / docs 中的坐标仅可用于本地 AAR 或 `mavenLocal` 演练。
+  - **后续变更**：改由 `com.vanniktech.maven.publish` 发布到 Maven Central，groupId 用 GitHub 账号自动验证的 `io.github.lwtor`（无自有域名）。`1.1.1` 已发布，消费方默认 `mavenCentral()` 即可用一行坐标依赖接入。发布配置见 `updater/build.gradle.kts`；凭证通过 `ORG_GRADLE_PROJECT_*` 环境变量或 `~/.gradle/gradle.properties` 注入，不入库。本地 AAR / `mavenLocal` 仅用于离线调试或验证 SDK 改动。
 
 ---
 
